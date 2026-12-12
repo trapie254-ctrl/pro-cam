@@ -48,17 +48,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvCaptureInfo: TextView
 
     private var cameraProvider: ProcessCameraProvider? = null
-    private var camera: Camera? = null
+    private var camera: androidx.camera.core.Camera? = null
     private var imageCapture: ImageCapture? = null
     private val camExecutor = Executors.newSingleThreadExecutor()
 
     private var lensFacing = CameraSelector.LENS_FACING_BACK
     private var flashMode = ImageCapture.FLASH_MODE_AUTO
     private var highQualityMode = true
-    private var edgeMode = 2 // 0=Off, 1=Fast, 2=High Quality
-    private var noiseMode = 2 // 0=Off, 1=Fast, 2=High Quality
+    private var edgeMode = 2
+    private var noiseMode = 2
     private var saturation = 1.0f
-    private var definitionBoost = 1.0f // contrast/micro-definition
+    private var definitionBoost = 1.0f
     private var activeFilter = CamFilter.NORMAL
     private var showGrid = true
 
@@ -81,7 +81,6 @@ class MainActivity : AppCompatActivity() {
         flashView = View(this).apply { setBackgroundColor(Color.WHITE); alpha = 0f; visibility = View.GONE }
         root.addView(flashView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        // Top Bar
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(Color.parseColor("#88000000")); setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -122,7 +121,6 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
 
-        // Bottom Pro Controls Panel
         val bottomPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#CC090D16"))
             setPadding(dp(12), dp(10), dp(12), dp(14))
@@ -131,7 +129,6 @@ class MainActivity : AppCompatActivity() {
         tvStats = TextView(this).apply { textSize = 11f; setTextColor(Color.parseColor("#38BDF8")); gravity = Gravity.CENTER }
         bottomPanel.addView(tvStats)
 
-        // Filter Chips
         val filterScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         val filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val filterBtns = mutableListOf<Button>()
@@ -211,7 +208,6 @@ class MainActivity : AppCompatActivity() {
         val sat = ColorMatrix().apply { setSaturation(if (activeFilter == CamFilter.BW) 0f else saturation) }
         m.postConcat(sat)
 
-        // Definition/Contrast boost
         val c = definitionBoost
         val t = (1f - c) * 128f
         m.postConcat(ColorMatrix(floatArrayOf(
